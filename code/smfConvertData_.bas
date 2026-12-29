@@ -17,7 +17,7 @@ Public Function smfConvertData(ByVal pData As String, _
         If s1 = "-" Then s1 = "0"
         If s1 = "--" Then s1 = "0"
         If s1 = "---" Then s1 = "0"
-        If s1 = Chr(150) Then s1 = "0"
+        If s1 = ChrW(8211) Then s1 = "0"
         If Left(s1, 1) = "$" Then s1 = Mid(s1, 2)
         If Left(s1, 1) = "(" And Right(s1, 1) = ")" Then s1 = "-" & Mid(s1, 2, Len(s1) - 2)
         s2 = s1

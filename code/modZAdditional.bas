@@ -84,13 +84,13 @@ Public Function smfLastPrice(pTicker As String, pEndDate As Variant) As Variant
 
    End Function
 Sub Testing2()
-    Open ThisWorkbook.Path & "\smf-elements.txt" For Input As #1
+    Open ThisWorkbook.Path & Application.PathSeparator & "smf-elements.txt" For Input As #1
     Do Until EOF(1) = True
        Line Input #1, sLine
        Loop
     Close #1
     On Error GoTo ErrorExit
-    Open ThisWorkbook.Path & "\smf-elements-1.txt" For Input As #1
+    Open ThisWorkbook.Path & Application.PathSeparator & "smf-elements-1.txt" For Input As #1
     Do Until EOF(1) = True
        Line Input #1, sLine
        Loop

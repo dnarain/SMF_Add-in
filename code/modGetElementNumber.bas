@@ -1,6 +1,6 @@
 Attribute VB_Name = "modGetElementNumber"
 #If Mac Then
-Const kVersion = "3.0.2024.07.30-mac.0.7-dev"       ' Mac data repairs and confirmed retired-source guards
+Const kVersion = "3.0.2024.07.30-mac.0.7-dev-merged1"  ' Mac data repairs and confirmed retired-source guards
 #Else
 Const kVersion = "3.0.2024.07.30"                   ' Upstream Windows version
 #End If

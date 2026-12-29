@@ -305,11 +305,11 @@ Public Function smfGetWebPage(ByVal pURL As String, _
                           s2 = Replace(s2, "&#55;", "7")
                           s2 = Replace(s2, "&#56;", "8")
                           s2 = Replace(s2, "&#57;", "9")
-                          s2 = Replace(s2, "&#150;", Chr(150))
+                          s2 = Replace(s2, "&#150;", ChrW(8211))
                           s2 = Replace(s2, "&#151;", "-")
                           s2 = Replace(s2, "&mdash;", "-")
                           s2 = Replace(s2, "&#160;", " ")
-                          s2 = Replace(s2, Chr(160), " ")
+                          s2 = Replace(s2, ChrW(160), " ")
                           s2 = Replace(s2, "<TH", "<td")
                           s2 = Replace(s2, "</TH", "</td")
                           s2 = Replace(s2, "<th", "<td")
@@ -345,6 +345,31 @@ Public Sub smfFixLinks()
     ' 2012.01.02 -- Expand to do all sheets in workbook
     '-----------------------------------------------------------------------------------------------------------*
     Dim Sht As Worksheet
+#If Mac Then
+    ' Remove each path literally. A wildcard starting at an apostrophe could also
+    ' remove a quoted sheet name that comes earlier in the formula.
+    Const kTail As String = "RCH_Stock_Market_Functions.xla'!"
+    Dim oFound As Range, sFormula As String, sPrefix As String, i1 As Long, i2 As Long
+    On Error Resume Next
+    For Each Sht In Worksheets
+        Do
+            Set oFound = Nothing
+            Set oFound = Sht.Cells.Find(What:=kTail, LookIn:=xlFormulas, LookAt:=xlPart, MatchCase:=False)
+            If oFound Is Nothing Then Exit Do
+            sFormula = oFound.Formula
+            i2 = InStr(1, sFormula, kTail, vbTextCompare)
+            If i2 < 2 Then Exit Do
+            i1 = InStrRev(sFormula, "'", i2 - 1)
+            If i1 < 2 Then Exit Do
+            If Mid$(sFormula, i1 - 1, 1) = "'" Then Exit Do     ' Path with an apostrophe in it
+            sPrefix = Mid$(sFormula, i1, i2 - i1 + Len(kTail))
+            sPrefix = Replace(Replace(Replace(sPrefix, "~", "~~"), "*", "~*"), "?", "~?")
+            Sht.Cells.Replace What:=sPrefix, Replacement:="", LookAt:=xlPart, _
+                SearchOrder:=xlByRows, MatchCase:=False, SearchFormat:=False, ReplaceFormat:=False
+            If oFound.Formula = sFormula Then Exit Do           ' Protected sheet or part of an array
+            Loop
+        Next Sht
+#Else
     For Each Sht In Worksheets
         Sht.Cells.Replace _
             What:="'*\RCH_Stock_Market_Functions.xla'!", _
@@ -355,6 +380,7 @@ Public Sub smfFixLinks()
             SearchFormat:=False, _
             ReplaceFormat:=False
         Next Sht
+#End If
     End Sub
 
 Public Function fnWait(iSeconds As Integer)
